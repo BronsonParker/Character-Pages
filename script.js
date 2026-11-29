@@ -1,4 +1,4 @@
-let page = "1";
+let page = 1;
 const statusText = document.getElementById("status");
 const results = document.getElementById("results");
 const pageLabel = document.getElementById("page-label");
@@ -23,6 +23,12 @@ async function loadPage() {
 
         const data = await response.json();
         console.log(data);
+
+        const totalPages = Math.ceil(data.info.count / 20);
+        pageLabel.textContent = `Page ${page} of ${totalPages}`;
+        prevButton.disabled = page === 1;
+        nextButton.disabled = page === totalPages;
+
         statusText.textContent = "";
 
         showCards(data.results);
@@ -32,6 +38,20 @@ async function loadPage() {
         statusText.textContent = "Sorry, something went terribly wrong this time. Check your internet connection."
         }
 };
+
+function nextPage() {
+    page = page + 1;
+    loadPage();
+};
+
+nextButton.addEventListener("click", nextPage);
+
+function prevPage() {
+    page = page - 1;
+    loadPage();
+};
+
+prevButton.addEventListener("click", prevPage);
 
 function showCards(characters) {
     characters.forEach(function (character) {
@@ -65,6 +85,6 @@ function showCards(characters) {
         column.appendChild(card);
         results.appendChild(column);
     });
-}
+};
 
 loadPage();
